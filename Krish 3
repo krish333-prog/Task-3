@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe Game</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #111;
+            color: white;
+            margin-top: 40px;
+        }
+
+        h1 { margin-bottom: 10px; }
+
+        #mode {
+            margin-bottom: 15px;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 5px;
+            justify-content: center;
+            margin: auto;
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background: #222;
+            font-size: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.2s;
+        }
+
+        .cell:hover {
+            background: #333;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-size: 22px;
+        }
+
+        #reset-btn {
+            margin-top: 20px;
+            padding: 10px 25px;
+            font-size: 18px;
+            background: orange;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #reset-btn:hover {
+            background: #ffb84d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Tic Tac Toe</h1>
+
+    <select id="mode">
+        <option value="2p">🧑‍🤝‍🧑 Player vs Player</option>
+        <option value="cpu">🤖 Player vs Computer</option>
+    </select>
+
+    <div class="board" id="board"></div>
+
+    <div id="status">Player X's turn</div>
+
+    <button id="reset-btn">Reset Game</button>
+
+    <script>
+        const boardElement = document.getElementById("board");
+        const statusText = document.getElementById("status");
+        const resetButton = document.getElementById("reset-btn");
+        const modeSelect = document.getElementById("mode");
+
+        let board = ["", "", "", "", "", "", "", "", ""];
+        let currentPlayer = "X";
+        let gameActive = true;
+
+        const winConditions = [
+            [0,1,2], [3,4,5], [6,7,8],
+            [0,3,6], [1,4,7], [2,5,8],
+            [0,4,8], [2,4,6]
+        ];
+
+        // Create board cells dynamically
+        function createBoard() {
+            boardElement.innerHTML = "";
+            board.forEach((_, index) => {
+                const cell = document.createElement("div");
+                cell.classList.add("cell");
+                cell.dataset.index = index;
+                cell.addEventListener("click", handleCellClick);
+                boardElement.appendChild(cell);
+            });
+        }
+
+        function handleCellClick(event) {
+            const index = event.target.dataset.index;
+
+            if (board[index] !== "" || !gameActive) return;
+
+            board[index] = currentPlayer;
+            event.target.innerHTML = currentPlayer;
+
+            checkWinner();
+
+            if (gameActive && modeSelect.value === "cpu" && currentPlayer === "O") {
+                setTimeout(computerMove, 400);
+            }
+        }
+
+        function computerMove() {
+            const emptyCells = board.map((value, index) => value === "" ? index : null).filter(v => v !== null);
+            const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+
+            board[randomIndex] = "O";
+            document.querySelector(`.cell[data-index='${randomIndex}']`).innerHTML = "O";
+
+            checkWinner();
+        }
+
+        function checkWinner() {
+            for (let condition of winConditions) {
+                const [a, b, c] = condition;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    statusText.innerHTML = `🎉 Player ${board[a]} Wins!`;
+                    gameActive = false;
+                    return;
+                }
+            }
+
+            if (!board.includes("")) {
+                statusText.innerHTML = "😐 It's a Draw!";
+                gameActive = false;
+                return;
+            }
+
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            statusText.innerHTML = `Player ${currentPlayer}'s turn`;
+        }
+
+        resetButton.addEventListener("click", resetGame);
+
+        function resetGame() {
+            board = ["", "", "", "", "", "", "", "", ""];
+            currentPlayer = "X";
+            gameActive = true;
+            statusText.innerHTML = "Player X's turn";
+            createBoard();
+        }
+
+        createBoard();
+    </script>
+
+</body>
+</html>
